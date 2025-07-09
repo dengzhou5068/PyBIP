@@ -1,3 +1,4 @@
+```
 # pybip: Boltz-2 和 Protenix 输入文件生成工具
 
 ## 项目概述
@@ -20,7 +21,7 @@ pybip是一个用于生成Boltz-2 YAML输入文件和Protenix JSON输入文件
 ### 基本命令结构
 ```bash
 python pybip.py <subcommand> [参数]
-
+```
 ### 子命令说明 1. boltz - 生成Boltz-2 YAML文件
 参数:
 
