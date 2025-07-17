@@ -1,86 +1,196 @@
-# pybip.py - 输入文件生成工具
+# Python Boltz/Protenix Input Generator
 
-## 项目简介
-pybip.py是一个用于生成Boltz-2 YAML输入文件和Protenix JSON输入文件的Python工具。该工具能够从FASTA文件读取生物序列，从CSV文件获取化合物信息，并根据用户指定的参数生成相应的输入文件。
+## 简介
 
-## 功能特点
-- 支持Boltz-2和Protenix两种格式的输入文件生成
-- 从FASTA文件读取蛋白质、DNA和RNA序列
-- 从CSV文件获取化合物ID和SMILES信息
-- 支持CCD配体的指定和计数
-- 自动生成随机种子文件(seed.txt)，种子范围101-999999
-- 灵活的命令行参数配置
+`Python Boltz/Protenix Input Generator` 是一个Python脚本，旨在简化为生物信息学工具 **Boltz-2** (输出YAML格式) 和 **Protenix** (输出JSON格式) 生成输入文件的过程。它能够解析FASTA格式的蛋白质、DNA、RNA序列文件，CCD配体信息，以及包含化合物ID和SMILES的CSV文件，然后根据所选工具的要求生成相应的结构化输入文件。
 
-## 安装要求
-- Python 3.6+ 
-- 依赖库: PyYAML
+## 功能特性
 
-安装依赖:
-```bash
-pip install pyyaml
-```
+*   **多类型序列支持**: 从FASTA文件读取蛋白质、DNA、RNA序列，并支持指定每个序列的复制数量。
+*   **CCD配体支持**: 支持通过命令行指定CCD配体及其数量。
+*   **化合物数据集成**: 从CSV文件中读取化合物ID和SMILES，并将其整合到生成的输入文件中。
+*   **Boltz-2 YAML生成**:
+    *   为每种序列和CCD配体生成带有唯一ID的条目。
+    *   为CSV中的每个化合物生成一个独立的YAML文件，化合物在YAML中固定ID为`B`。
+*   **Protenix JSON生成**:
+    *   为每种序列和CCD配体生成条目，**不包含ID字段**。
+    *   将CSV中的每个化合物作为一个独立条目整合到一个JSON文件中，化合物不包含ID字段。
+    *   在输出JSON文件同目录下生成一个随机种子文件 `seed.txt`。
+*   **统一错误处理**: 使用自定义异常 `InputGeneratorError` 和错误码，提供清晰的错误信息。
+*   **详细日志**: 提供生成过程中的信息、警告和错误日志。
+*   **PEP8兼容**: 代码风格符合Python PEP8规范。
+*   **类型注解**: 广泛使用类型注解，增强代码可读性和可维护性。
+
+## 安装
+
+1.  **Python环境**: 确保您已安装 Python 3.6 或更高版本。
+2.  **下载脚本**:
+    将 `pybip_copy2.py` 文件下载到您的本地目录。
+3.  **安装依赖**:
+    本项目依赖 `PyYAML` 库。您可以使用 pip 安装它：
+    ```bash
+    pip install pyyaml
+    ```
 
 ## 使用方法
-### 基本命令格式
+
+脚本通过子命令的方式工作，支持 `boltz` 和 `protenix` 两个主命令。
+
+### 通用参数
+
+以下参数可用于 `boltz` 和 `protenix` 子命令，用于指定输入数据：
+
+*   `--protein "PATH:COUNT[,PATH:COUNT]..."`: 蛋白质FASTA文件路径和数量。例如: `"protein1.fasta:1,protein2.fasta:2"`
+*   `--dna "PATH:COUNT[,PATH:COUNT]..."`: DNA FASTA文件路径和数量。格式同上。
+*   `--rna "PATH:COUNT[,PATH:COUNT]..."`: RNA FASTA文件路径和数量。格式同上。
+*   `--ccd "NAME:COUNT[,NAME:COUNT]..."`: CCD配体名称和数量。例如: `"CCD_P4G:1,CCD_6OI:2"`
+*   `--csv CSV_FILE_PATH`: **(必需)** 包含化合物ID和SMILES的CSV文件路径。CSV文件必须包含 `id` 和 `smiles` 两列。
+
+### 1. 生成 Boltz-2 YAML 输入文件
+
+使用 `boltz` 子命令生成 Boltz-2 YAML 文件。
+
+**特定参数**:
+
+*   `--output-dir DIR_PATH`: YAML文件的输出目录（默认: `.` 当前目录）。
+
+**输出文件结构**:
+
+*   每个化合物会生成一个独立的YAML文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].yaml`。
+*   YAML文件中的序列（蛋白质、DNA、RNA）和CCD配体都会被分配一个唯一的 `id` (如 `P1`, `D2`, `CCD_P4G`)。
+*   从CSV读取的化合物在YAML中将固定使用 `id: B`。
+
+**示例**:
+
+假设您有以下文件：
+*   `protein.fasta` (包含一个蛋白质序列)
+*   `compounds.csv` (内容如下: `id,smiles\nCOMP1,CCCC\nCOMP2,O=C(N)C`)
+
 ```bash
-python pybip.py <子命令> [参数]
+python pybip_copy2.py boltz \
+    --protein "protein.fasta:1" \
+    --ccd "CCD_P4G:1" \
+    --csv compounds.csv \
+    --output-dir boltz_inputs
 ```
 
-### 子命令说明
-#### 1. boltz - 生成Boltz-2 YAML文件
-用于生成Boltz-2所需的YAML格式输入文件。
+这将会在 `boltz_inputs` 目录下生成类似的文件：
+*   `protein_COMP1.yaml`
+*   `protein_COMP2.yaml`
 
-**参数:**
-- `--fasta`: 必需，蛋白质FASTA文件路径
-- `--csv`: 必需，包含化合物ID和SMILES的CSV文件（必须包含'id'和'smiles'列）
-- `--output-dir`: 可选，YAML文件输出目录（默认：当前目录）
-
-**示例:**
-```bash
-python pybip.py boltz --fasta CDK9.fasta --csv test.csv --output-dir ./output
+`protein_COMP1.yaml` 的大致内容:
+```yaml
+version: 1
+sequences:
+- proteinChain:
+    id: P1
+    sequence: YOUR_PROTEIN_SEQUENCE_HERE
+    count: 1
+- ligand:
+    id: CCD_P4G
+    ligand: CCD_P4G
+    count: 1
+- ligand:
+    id: B
+    smiles: CCCC
+    count: 1
+properties:
+- affinity:
+    binder: B
 ```
 
-**输出:**
-生成以"蛋白质名称_化合物ID.yaml"命名的文件，如`CDK9_1.yaml`
+### 2. 生成 Protenix JSON 输入文件
 
-#### 2. protenix - 生成Protenix JSON文件
-用于生成Protenix所需的JSON格式输入文件。
+使用 `protenix` 子命令生成 Protenix JSON 文件。
 
-**参数:**
-- `--protein-fasta`: 可选，蛋白质FASTA文件路径（一个或多个）
-- `--protein-count`: 可选，蛋白质序列数量（默认：1）
-- `--dna-fasta`: 可选，DNA FASTA文件路径（一个或多个）
-- `--dna-count`: 可选，DNA序列数量（默认：1）
-- `--rna-fasta`: 可选，RNA FASTA文件路径（一个或多个）
-- `--rna-count`: 可选，RNA序列数量（默认：1）
-- `--ccd-ligand`: 可选，CCD配体，格式为"配体CCD名称:个数,配体CCD名称:个数"
-- `--csv`: 必需，CSV文件必须包含"id"和"smiles"列
-- `--output`: 可选，输出JSON文件名（默认：input.json）
+**特定参数**:
 
-**示例:**
+*   `--output FILE_PATH`: 输出JSON文件的名字（默认: `input.json`）。
+
+**输出文件结构**:
+
+*   所有化合物的条目都会被整合到一个JSON文件中。
+*   JSON文件中的序列（蛋白质、DNA、RNA）和CCD配体 **不会** 包含 `id` 字段。
+*   JSON文件中的化合物也不会包含 `id` 字段，只有 `smiles` 和 `count`。
+*   在输出JSON文件所在的目录下，会生成一个名为 `seed.txt` 的文件，其中包含一个随机生成的整数种子。
+
+**示例**:
+
 ```bash
-python pybip.py protenix --protein-fasta CDK9.fasta --protein-count 2 --ccd-ligand "CCD_P4G:1,CCD_6OI:2" --csv test.csv --output protenix_input.json
+python pybip_copy2.py protenix \
+    --protein "protein.fasta:1" \
+    --dna "dna.fasta:1" \
+    --ccd "CCD_6OI:2" \
+    --csv compounds.csv \
+    --output protenix_data.json
 ```
 
-**输出:**
-- 指定的JSON文件（如protenix_input.json）
-- 随机种子文件seed.txt（位于JSON文件同一目录）
+这将在当前目录下生成 `protenix_data.json` 和 `seed.txt`。
 
-## 文件说明
-- **FASTA文件**: 标准FASTA格式，工具将读取第一个序列
-- **CSV文件**: 必须包含'id'列（化合物ID）和'smiles'列（化合物SMILES表达式）
-- **YAML输出**: Boltz-2输入文件，包含蛋白质序列和配体信息
-- **JSON输出**: Protenix输入文件，包含序列信息和配体配置
-- **seed.txt**: 随机种子文件，包含101-999999之间的整数
-
-## 注意事项
-1. 确保CSV文件包含正确的列名（'id'和'smiles'）
-2. FASTA文件应只包含一个序列，或确保目标序列位于文件第一个
-3. 当同时提供多种类型序列（蛋白质、DNA、RNA）时，所有序列将被包含在输出中
-4. CCD配体格式必须正确，如"CCD_NAME:count"，多个配体用逗号分隔
-5. 种子文件将自动生成在与输出JSON文件相同的目录下
+`protenix_data.json` 的大致内容:
+```json
+[
+    {
+        "sequences": [
+            {
+                "proteinChain": {
+                    "sequence": "YOUR_PROTEIN_SEQUENCE_HERE",
+                    "count": 1
+                }
+            },
+            {
+                "dnaSequence": {
+                    "sequence": "YOUR_DNA_SEQUENCE_HERE",
+                    "count": 1
+                }
+            },
+            {
+                "ligand": {
+                    "ligand": "CCD_6OI",
+                    "count": 2
+                }
+            },
+            {
+                "ligand": {
+                    "smiles": "CCCC",
+                    "count": 1
+                }
+            }
+        ],
+        "name": "protein_COMP1"
+    },
+    {
+        "sequences": [
+            {
+                "proteinChain": {
+                    "sequence": "YOUR_PROTEIN_SEQUENCE_HERE",
+                    "count": 1
+                }
+            },
+            {
+                "dnaSequence": {
+                    "sequence": "YOUR_DNA_SEQUENCE_HERE",
+                    "count": 1
+                }
+            },
+            {
+                "ligand": {
+                    "ligand": "CCD_6OI",
+                    "count": 2
+                }
+            },
+            {
+                "ligand": {
+                    "smiles": "O=C(N)C",
+                    "count": 1
+                }
+            }
+        ],
+        "name": "protein_COMP2"
+    }
+]
+```
 
 ## 错误处理
-- 如果FASTA文件中未找到序列，程序将抛出ValueError
-- 如果CSV文件缺少必要的列，程序将抛出ValueError
-- 如果未提供任何序列文件（蛋白质/DNA/RNA），程序将抛出ValueError
+
+脚本使用自定义的 `InputGeneratorError` 异常来处理各种预期错误，例如文件未找到、CSV格式错误、参数解析失败等。当发生此类错误时，脚本会输出详细的错误信息到标准错误流，并以相应的错误码退出。
