@@ -5,7 +5,7 @@ import logging
 import random
 import sys
 from pathlib import Path
-from typing import Dict, List, Any, Optional, Tuple, Union
+from typing import Dict, List, Any, Optional, Tuple
 
 # 导入第三方库，如果未安装，需要 pip install pyyaml
 try:
