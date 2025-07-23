@@ -170,7 +170,7 @@ class BaseCommand:
 
         Args:
             sequence_arg_str (Optional[str]): 命令行参数字符串，例如 "file1.fasta:2,file2.fasta:3"。
-            seq_type_key (str): 序列类型在输出字典中的键名 (e.g., 'proteinChain', 'dnaSequence')。
+            seq_type_key (str): 序列类型在输出字典中的键名 (e.g., 'protein', 'dna')。
             id_prefix (str): 序列ID的前缀 (e.g., 'P', 'D', 'R')。
             start_id (int): 用于生成唯一序列ID的起始数字 (仅当 add_id 为 True 时使用)。
             add_id (bool): 是否在序列字典中添加 'id' 字段。默认为 True。
@@ -228,15 +228,15 @@ class BaseCommand:
         all_sequences: List[Dict[str, Any]] = []
         current_id = 1  # 用于生成唯一序列ID的计数器
 
-        protein_seqs = self._parse_sequence_arg(self.args.protein, 'proteinChain', 'P', current_id, add_id)
+        protein_seqs = self._parse_sequence_arg(self.args.protein, 'protein', 'P', current_id, add_id)
         if add_id:
             current_id += len(protein_seqs)
 
-        dna_seqs = self._parse_sequence_arg(self.args.dna, 'dnaSequence', 'D', current_id, add_id)
+        dna_seqs = self._parse_sequence_arg(self.args.dna, 'dna', 'D', current_id, add_id)
         if add_id:
             current_id += len(dna_seqs)
 
-        rna_seqs = self._parse_sequence_arg(self.args.rna, 'rnaSequence', 'R', current_id, add_id)
+        rna_seqs = self._parse_sequence_arg(self.args.rna, 'rna', 'R', current_id, add_id)
         if add_id:
             current_id += len(rna_seqs)
 
@@ -272,7 +272,7 @@ class BaseCommand:
                         raise ValueError("数量必须是正整数")
                     
                     ligand_data: Dict[str, Any] = {
-                        'ligand': ligand_name, # Protenix 也需要这个字段来指定CCD名称
+                        'ccd': ligand_name, # Protenix 也需要这个字段来指定CCD名称
                         'count': count
                     }
                     if add_id:
