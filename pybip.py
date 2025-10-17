@@ -227,8 +227,12 @@ class BaseCommand:
         """
         all_sequences: List[Dict[str, Any]] = []
         current_id = 1  # 用于生成唯一序列ID的计数器
+        
+        # 确定蛋白质序列的键名
+        # Protenix 命令需要使用 'proteinChain'，其他命令使用 'protein'
+        protein_key = 'proteinChain' if isinstance(self, ProtenixCommand) else 'protein'
 
-        protein_seqs = self._parse_sequence_arg(self.args.protein, 'protein', 'P', current_id, add_id)
+        protein_seqs = self._parse_sequence_arg(self.args.protein, protein_key, 'P', current_id, add_id)
         if add_id:
             current_id += len(protein_seqs)
 
@@ -271,8 +275,10 @@ class BaseCommand:
                     if count <= 0:
                         raise ValueError("数量必须是正整数")
                     
+                    # Protenix 命令使用 'ligand'，其他命令使用 'ccd'
+                    ligand_key = 'ligand' if isinstance(self, ProtenixCommand) else 'ccd'
                     ligand_data: Dict[str, Any] = {
-                        'ccd': ligand_name, # Protenix 也需要这个字段来指定CCD名称
+                        ligand_key: ligand_name,
                         'count': count
                     }
                     if add_id:
@@ -487,10 +493,10 @@ class ProtenixCommand(BaseCommand):
             entry_sequences = sequences.copy()
             entry_sequences.extend(ccd_ligands)
             
-            # 化合物配体，Protenix不需要id
+            # 化合物配体，Protenix使用'ligand'而不是'smiles'
             entry_sequences.append({
                 'ligand': {
-                    'smiles': compound['smiles'],
+                    'ligand': compound['smiles'],
                     'count': 1
                 }
             })
