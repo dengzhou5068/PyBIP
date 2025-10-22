@@ -25,7 +25,7 @@
 
 1.  **Python环境**: 确保您已安装 Python 3.6 或更高版本。
 2.  **下载脚本**:
-    将 `pybip_copy2.py` 文件下载到您的本地目录。
+    将 `pybip.py` 文件下载到您的本地目录。
 3.  **安装依赖**:
     本项目依赖 `PyYAML` 库。您可以使用 pip 安装它：
     ```bash
@@ -67,7 +67,7 @@
 *   `compounds.csv` (内容如下: `id,smiles\nCOMP1,CCCC\nCOMP2,O=C(N)C`)
 
 ```bash
-python pybip_copy2.py boltz \
+python pybip.py boltz \
     --protein "protein.fasta:1" \
     --ccd "CCD_P4G:1" \
     --csv compounds.csv \
@@ -111,13 +111,13 @@ properties:
 
 *   所有化合物的条目都会被整合到一个JSON文件中。
 *   JSON文件中的序列（蛋白质、DNA、RNA）和CCD配体 **不会** 包含 `id` 字段。
-*   JSON文件中的化合物也不会包含 `id` 字段，只有 `smiles` 和 `count`。
+*   JSON文件中的化合物也不会包含 `id` 字段，只有 `ligand` 和 `count`。
 *   在输出JSON文件所在的目录下，会生成一个名为 `seed.txt` 的文件，其中包含一个随机生成的整数种子。
 
 **示例**:
 
 ```bash
-python pybip_copy2.py protenix \
+python pybip.py protenix \
     --protein "protein.fasta:1" \
     --dna "dna.fasta:1" \
     --ccd "CCD_6OI:2" \
@@ -152,7 +152,7 @@ python pybip_copy2.py protenix \
             },
             {
                 "ligand": {
-                    "smiles": "CCCC",
+                    "ligand": "CCCC",
                     "count": 1
                 }
             }
@@ -181,7 +181,7 @@ python pybip_copy2.py protenix \
             },
             {
                 "ligand": {
-                    "smiles": "O=C(N)C",
+                    "ligand": "O=C(N)C",
                     "count": 1
                 }
             }
