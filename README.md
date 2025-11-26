@@ -2,7 +2,7 @@
 
 ## 简介
 
-`Python Boltz/Protenix Input Generator` 是一个Python脚本，旨在简化为生物信息学工具 **Boltz-2** (输出YAML格式) 和 **Protenix** (输出JSON格式) 生成输入文件的过程。它能够解析FASTA格式的蛋白质、DNA、RNA序列文件，CCD配体信息，以及包含化合物ID和SMILES的CSV文件，然后根据所选工具的要求生成相应的结构化输入文件。
+`Python Boltz/Protenix Input Generator` (简称 PyBIP) 是一个Python脚本，旨在简化为生物信息学工具 **Boltz-2** (输出YAML格式) 和 **Protenix** (输出JSON格式) 生成输入文件的过程。它能够解析FASTA格式的蛋白质、DNA、RNA序列文件，CCD配体信息，以及包含化合物ID和SMILES的CSV文件，然后根据所选工具的要求生成相应的结构化输入文件。
 
 ## 功能特性
 
@@ -20,14 +20,40 @@
 *   **详细日志**: 提供生成过程中的信息、警告和错误日志。
 *   **PEP8兼容**: 代码风格符合Python PEP8规范。
 *   **类型注解**: 广泛使用类型注解，增强代码可读性和可维护性。
+*   **单元测试**: 包含完整的单元测试，确保代码质量和功能正确性。
+
+## 版本
+
+当前版本: 0.2.0
 
 ## 安装
 
-1.  **Python环境**: 确保您已安装 Python 3.6 或更高版本。
-2.  **下载脚本**:
+### 1. 从源代码安装
+
+1.  **克隆仓库**: 
+    ```bash
+    git clone https://gitee.com/coding_playground/pybip.git
+    cd pybip
+    ```
+
+2.  **安装依赖**: 
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+3.  **安装包**: 
+    ```bash
+    pip install -e .
+    ```
+
+### 2. 直接使用脚本
+
+如果您不想安装包，也可以直接使用 `pybip.py` 脚本：
+
+1.  **下载脚本**: 
     将 `pybip.py` 文件下载到您的本地目录。
-3.  **安装依赖**:
-    本项目依赖 `PyYAML` 库。您可以使用 pip 安装它：
+
+2.  **安装依赖**: 
     ```bash
     pip install pyyaml
     ```
@@ -191,6 +217,62 @@ python pybip.py protenix \
 ]
 ```
 
+## 单元测试
+
+项目包含完整的单元测试，您可以使用以下命令运行测试：
+
+```bash
+python tests/test_utils.py
+```
+
+## 项目结构
+
+```
+pybip/
+├── pybip.py              # 主脚本文件
+├── exceptions.py          # 自定义异常类
+├── commands/              # 命令相关模块
+│   ├── __init__.py
+│   ├── base.py           # 命令基类
+│   ├── boltz.py          # Boltz命令实现
+│   └── protenix.py       # Protenix命令实现
+├── utils/                # 工具函数
+│   ├── __init__.py
+│   ├── fasta.py          # FASTA文件读取
+│   ├── csv_reader.py     # CSV文件读取
+│   └── seed.py           # 随机种子生成
+├── tests/                # 单元测试
+│   └── test_utils.py     # 工具函数测试
+├── requirements.txt       # 依赖列表
+├── setup.py              # 安装配置
+└── README.md             # 项目文档
+```
+
 ## 错误处理
 
 脚本使用自定义的 `InputGeneratorError` 异常来处理各种预期错误，例如文件未找到、CSV格式错误、参数解析失败等。当发生此类错误时，脚本会输出详细的错误信息到标准错误流，并以相应的错误码退出。
+
+## 许可证
+
+本项目采用 GNU General Public License v3 (GPLv3) 许可证。详见 LICENSE 文件。
+
+## 联系方式
+
+如有问题或建议，请通过以下方式联系我们：
+
+*   邮箱: dengzho5068@foxmail.com
+*   项目地址: https://gitee.com/coding_playground/pybip
+
+## 版本历史
+
+*   **0.2.0** (2025-11-26):
+    *   重构了代码结构，增强了模块化和可维护性
+    *   完善了文档
+    *   修复了一些bug
+
+*   **0.1.0** (2025-10-16):
+    *   初始版本
+    *   支持Boltz-2 YAML生成
+    *   支持Protenix JSON生成
+    *   支持多类型序列和CCD配体
+    *   支持化合物数据集成
