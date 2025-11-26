@@ -1,12 +1,17 @@
 from setuptools import setup, find_packages
+from pathlib import Path
+
+# 读取README.md文件内容
+readme_path = Path('README.md')
+long_description = readme_path.read_text(encoding='utf-8') if readme_path.exists() else ''
 
 setup(
     name='pybip',
-    version='0.1.0',
+    version='0.2.0',
     author='Zhou Deng',
     author_email='dengzho5068@foxmail.com',
     description='A tool for generating input files for Boltz and Protenix simulations',
-    long_description=open('README.md').read() if open('README.md').exists() else '',
+    long_description=long_description,
     long_description_content_type='text/markdown',
     url='https://gitee.com/coding_playground/pybip',
     packages=find_packages(),
@@ -21,7 +26,7 @@ setup(
     ],
     entry_points={
         'console_scripts': [
-            'pybip=pybip:main',
+            'pybip=pybip.main:main',
         ],
     },
 )
