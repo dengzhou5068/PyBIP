@@ -7,7 +7,7 @@ long_description = readme_path.read_text(encoding='utf-8') if readme_path.exists
 
 setup(
     name='pybip',
-    version='0.2.0',
+    version='0.3.0',
     author='Zhou Deng',
     author_email='dengzho5068@foxmail.com',
     description='A tool for generating input files for Boltz and Protenix simulations',
