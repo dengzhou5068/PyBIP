@@ -1,8 +1,8 @@
-# Python Boltz/Protenix Input Generator
+# Python Boltz/Protenix/Seedfold Input Generator
 
 ## 简介
 
-`Python Boltz/Protenix Input Generator` (简称 PyBIP) 是一个Python脚本，旨在简化为生物信息学工具 **Boltz-2** (输出YAML格式) 和 **Protenix** (输出JSON格式) 生成输入文件的过程。它能够解析FASTA格式的蛋白质、DNA、RNA序列文件，CCD配体信息，以及包含化合物ID和SMILES的CSV文件，然后根据所选工具的要求生成相应的结构化输入文件。
+`Python Boltz/Protenix/Seedfold Input Generator` (简称 PyBIP) 是一个Python脚本，旨在简化为生物信息学工具 **Boltz-2** (输出YAML格式)、**Protenix** (输出JSON格式) 和 **Seedfold** (输出JSON格式) 生成输入文件的过程。它能够解析FASTA格式的蛋白质、DNA、RNA序列文件，CCD配体信息，以及包含化合物ID和SMILES的CSV文件，然后根据所选工具的要求生成相应的结构化输入文件。
 
 ## 功能特性
 
@@ -16,6 +16,10 @@
     *   为每种序列和CCD配体生成条目，**不包含ID字段**。
     *   将CSV中的每个化合物作为一个独立条目整合到一个JSON文件中，化合物不包含ID字段。
     *   在输出JSON文件同目录下生成一个随机种子文件 `seed.txt`。
+*   **Seedfold JSON生成**:
+    *   为每种序列和CCD配体生成条目，**不包含ID字段**。
+    *   为CSV中的每个化合物生成一个独立的JSON文件。
+    *   文件命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
 *   **统一错误处理**: 使用自定义异常 `InputGeneratorError` 和错误码，提供清晰的错误信息。
 *   **详细日志**: 提供生成过程中的信息、警告和错误日志。
 *   **PEP8兼容**: 代码风格符合Python PEP8规范。
@@ -24,7 +28,7 @@
 
 ## 版本
 
-当前版本: 0.2.0
+当前版本: 0.3.0
 
 ## 安装
 
@@ -60,11 +64,11 @@
 
 ## 使用方法
 
-脚本通过子命令的方式工作，支持 `boltz` 和 `protenix` 两个主命令。
+脚本通过子命令的方式工作，支持 `boltz`、`protenix` 和 `seedfold` 三个主命令。
 
 ### 通用参数
 
-以下参数可用于 `boltz` 和 `protenix` 子命令，用于指定输入数据：
+以下参数可用于 `boltz`、`protenix` 和 `seedfold` 子命令，用于指定输入数据：
 
 *   `--protein "PATH:COUNT[,PATH:COUNT]..."`: 蛋白质FASTA文件路径和数量。例如: `"protein1.fasta:1,protein2.fasta:2"`
 *   `--dna "PATH:COUNT[,PATH:COUNT]..."`: DNA FASTA文件路径和数量。格式同上。
@@ -78,7 +82,7 @@
 
 **特定参数**:
 
-*   `--output-dir DIR_PATH`: YAML文件的输出目录（默认: `.` 当前目录）。
+*   `--output DIR_PATH`: YAML文件的输出目录（默认: `.` 当前目录）。
 
 **输出文件结构**:
 
@@ -90,14 +94,16 @@
 
 假设您有以下文件：
 *   `protein.fasta` (包含一个蛋白质序列)
-*   `compounds.csv` (内容如下: `id,smiles\nCOMP1,CCCC\nCOMP2,O=C(N)C`)
+*   `compounds.csv` (内容如下: `id,smiles
+COMP1,CCCC
+COMP2,O=C(N)C`)
 
 ```bash
 python pybip.py boltz \
     --protein "protein.fasta:1" \
     --ccd "CCD_P4G:1" \
     --csv compounds.csv \
-    --output-dir boltz_inputs
+    --output boltz_inputs
 ```
 
 这将会在 `boltz_inputs` 目录下生成类似的文件：
@@ -217,12 +223,65 @@ python pybip.py protenix \
 ]
 ```
 
-## 单元测试
+### 3. 生成 Seedfold JSON 输入文件
 
-项目包含完整的单元测试，您可以使用以下命令运行测试：
+使用 `seedfold` 子命令生成 Seedfold JSON 文件。
+
+**特定参数**:
+
+*   `--output DIR_PATH`: JSON文件的输出目录（默认: `.` 当前目录）。
+
+**输出文件结构**:
+
+*   每个化合物会生成一个独立的JSON文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
+*   JSON文件中的每个实体包含 `entity`、`copies` 和 `sequence` 字段。
+*   实体类型包括：`Protein`、`DNA`、`RNA`、`Ligand/Ion-CCD` 和 `Ligand-Smiles`。
+
+**示例**:
 
 ```bash
-python tests/test_utils.py
+python pybip.py seedfold \
+    --protein "protein.fasta:4" \
+    --dna "dna.fasta:1" \
+    --rna "rna.fasta:1" \
+    --ccd "SO4:2" \
+    --csv compounds.csv \
+    --output seedfold_inputs
+```
+
+这将会在 `seedfold_inputs` 目录下生成类似的文件：
+*   `protein_COMP1.json`
+*   `protein_COMP2.json`
+
+`protein_COMP1.json` 的大致内容:
+```json
+[
+    {
+        "entity": "Protein",
+        "copies": 4,
+        "sequence": "YOUR_PROTEIN_SEQUENCE_HERE"
+    },
+    {
+        "entity": "DNA",
+        "copies": 1,
+        "sequence": "YOUR_DNA_SEQUENCE_HERE"
+    },
+    {
+        "entity": "RNA",
+        "copies": 1,
+        "sequence": "YOUR_RNA_SEQUENCE_HERE"
+    },
+    {
+        "entity": "Ligand/Ion-CCD",
+        "copies": 2,
+        "sequence": "SO4"
+    },
+    {
+        "entity": "Ligand-Smiles",
+        "copies": 1,
+        "sequence": "CCCC"
+    }
+]
 ```
 
 ## 项目结构
@@ -235,14 +294,13 @@ pybip/
 │   ├── __init__.py
 │   ├── base.py           # 命令基类
 │   ├── boltz.py          # Boltz命令实现
-│   └── protenix.py       # Protenix命令实现
+│   ├── protenix.py       # Protenix命令实现
+│   └── seedfold.py       # Seedfold命令实现
 ├── utils/                # 工具函数
 │   ├── __init__.py
 │   ├── fasta.py          # FASTA文件读取
 │   ├── csv_reader.py     # CSV文件读取
 │   └── seed.py           # 随机种子生成
-├── tests/                # 单元测试
-│   └── test_utils.py     # 工具函数测试
 ├── requirements.txt       # 依赖列表
 ├── setup.py              # 安装配置
 └── README.md             # 项目文档
@@ -264,6 +322,12 @@ pybip/
 *   项目地址: https://gitee.com/coding_playground/pybip
 
 ## 版本历史
+
+*   **0.3.0** (2026-01-15):
+    *   添加了Seedfold JSON生成支持
+    *   更新了命令参数，统一使用--output指定输出目录
+    *   增强了代码模块化结构
+    *   更新了项目文档
 
 *   **0.2.0** (2025-11-26):
     *   重构了代码结构，增强了模块化和可维护性
