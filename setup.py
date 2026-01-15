@@ -10,7 +10,7 @@ setup(
     version='0.3.0',
     author='Zhou Deng',
     author_email='dengzho5068@foxmail.com',
-    description='A tool for generating input files for Boltz and Protenix simulations',
+    description='A tool for generating input files for Boltz-2 and Protenix, Seedfold simulations',
     long_description=long_description,
     long_description_content_type='text/markdown',
     url='https://gitee.com/coding_playground/pybip',
