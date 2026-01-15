@@ -38,7 +38,7 @@ class BoltzCommand(BaseCommand):
             help='包含化合物ID和SMILES的CSV文件（列：id, smiles）'
         )
         parser.add_argument(
-            '--output-dir',
+            '--output',
             default='.',
             help='YAML文件的输出目录（默认：当前目录）'
         )
@@ -55,7 +55,7 @@ class BoltzCommand(BaseCommand):
         compounds = read_compound_csv(self.args.csv)
         base_name = self._get_first_sequence_stem()
         
-        output_dir = Path(self.args.output_dir)
+        output_dir = Path(self.args.output)
         output_dir.mkdir(parents=True, exist_ok=True)
         print(f"输出目录: {output_dir.absolute()}")
 
