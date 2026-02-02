@@ -234,7 +234,11 @@ python pybip.py protenix \
 **输出文件结构**:
 
 *   每个化合物会生成一个独立的JSON文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
-*   JSON文件中的每个实体包含 `entity`、`copies` 和 `sequence` 字段。
+*   JSON文件是一个数组，包含一个完整的任务对象。
+*   任务对象包含 `job_name`、`model` 和 `entities` 字段。
+*   `job_name` 格式为 `[第一个序列文件基础名]_[化合物ID]`。
+*   `model` 默认值为 `SeedFold-Linear_v1.0.0`。
+*   `entities` 数组中的每个实体包含 `entity`、`copies` 和 `sequence` 字段。
 *   实体类型包括：`Protein`、`DNA`、`RNA`、`Ligand/Ion-CCD` 和 `Ligand-Smiles`。
 
 **示例**:
@@ -257,29 +261,35 @@ python pybip.py seedfold \
 ```json
 [
     {
-        "entity": "Protein",
-        "copies": 4,
-        "sequence": "YOUR_PROTEIN_SEQUENCE_HERE"
-    },
-    {
-        "entity": "DNA",
-        "copies": 1,
-        "sequence": "YOUR_DNA_SEQUENCE_HERE"
-    },
-    {
-        "entity": "RNA",
-        "copies": 1,
-        "sequence": "YOUR_RNA_SEQUENCE_HERE"
-    },
-    {
-        "entity": "Ligand/Ion-CCD",
-        "copies": 2,
-        "sequence": "SO4"
-    },
-    {
-        "entity": "Ligand-Smiles",
-        "copies": 1,
-        "sequence": "CCCC"
+        "job_name": "protein_COMP1",
+        "model": "SeedFold-Linear_v1.0.0",
+        "entities": [
+            {
+                "entity": "Protein",
+                "copies": 4,
+                "sequence": "YOUR_PROTEIN_SEQUENCE_HERE"
+            },
+            {
+                "entity": "DNA",
+                "copies": 1,
+                "sequence": "YOUR_DNA_SEQUENCE_HERE"
+            },
+            {
+                "entity": "RNA",
+                "copies": 1,
+                "sequence": "YOUR_RNA_SEQUENCE_HERE"
+            },
+            {
+                "entity": "Ligand/Ion-CCD",
+                "copies": 2,
+                "sequence": "SO4"
+            },
+            {
+                "entity": "Ligand-Smiles",
+                "copies": 1,
+                "sequence": "CCCC"
+            }
+        ]
     }
 ]
 ```
