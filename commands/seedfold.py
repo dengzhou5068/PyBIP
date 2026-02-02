@@ -119,6 +119,13 @@ class SeedfoldCommand(BaseCommand):
             'sequence': compound['smiles']
         })
         
+        # 构建符合模板格式的完整任务对象
+        seedfold_job = {
+            'job_name': f"{base_name}_{compound['id']}",
+            'model': 'SeedFold-Linear_v1.0.0',
+            'entities': seedfold_entities
+        }
+        
         # 生成输出文件名
         output_filename = f"{base_name}_{compound['id']}.json"
         output_path = output_dir / output_filename
@@ -126,7 +133,7 @@ class SeedfoldCommand(BaseCommand):
         # 写入JSON文件
         try:
             with open(output_path, 'w', encoding='utf-8') as f_out:
-                json.dump(seedfold_entities, f_out, indent=4, ensure_ascii=False)
+                json.dump([seedfold_job], f_out, indent=4, ensure_ascii=False)
             print(f"已生成Seedfold JSON文件: {output_path}")
         except Exception as e:
             raise InputGeneratorError(f"写入JSON文件失败: {output_path}, 错误: {str(e)}", error_code=303) from e
