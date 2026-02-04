@@ -83,6 +83,7 @@
 **特定参数**:
 
 *   `--output DIR_PATH`: YAML文件的输出目录（默认: `.` 当前目录）。
+*   `--pocket FILE_PATH`: 口袋约束YAML文件路径，其内容将被直接添加到生成的YAML文件末尾。
 
 **输出文件结构**:
 
@@ -97,13 +98,15 @@
 *   `compounds.csv` (内容如下: `id,smiles
 COMP1,CCCC
 COMP2,O=C(N)C`)
+*   `pocket.yaml` (包含口袋约束信息)
 
 ```bash
 python pybip.py boltz \
     --protein "protein.fasta:1" \
     --ccd "CCD_P4G:1" \
     --csv compounds.csv \
-    --output boltz_inputs
+    --output boltz_inputs \
+    --pocket pocket.yaml
 ```
 
 这将会在 `boltz_inputs` 目录下生成类似的文件：
@@ -114,7 +117,7 @@ python pybip.py boltz \
 ```yaml
 version: 1
 sequences:
-- proteinChain:
+- protein:
     id: P1
     sequence: YOUR_PROTEIN_SEQUENCE_HERE
     count: 1
@@ -129,6 +132,12 @@ sequences:
 properties:
 - affinity:
     binder: B
+constraints:
+- pocket:
+    binder: B           # Ligand chain
+    contacts: [[P1, AA No.], [P1, AA No.], [P1, AA No.]...] # Contact residues
+    max_distance: x  # Angstroms
+    force: true         # Use potential to enforce
 ```
 
 ### 2. 生成 Protenix JSON 输入文件
