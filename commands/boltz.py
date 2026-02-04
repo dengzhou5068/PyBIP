@@ -42,6 +42,10 @@ class BoltzCommand(BaseCommand):
             default='.',
             help='YAML文件的输出目录（默认：当前目录）'
         )
+        parser.add_argument(
+            '--pocket',
+            help='口袋约束YAML文件路径，其内容将被直接添加到生成的YAML文件末尾'
+        )
 
     def run(self) -> None:
         """
@@ -106,6 +110,11 @@ class BoltzCommand(BaseCommand):
         try:
             with open(output_path, 'w', encoding='utf-8') as f_out:
                 yaml.dump(yaml_data, f_out, sort_keys=False, allow_unicode=True)
+                # 如果提供了pocket文件，将其内容直接追加到末尾
+                if self.args.pocket:
+                    with open(self.args.pocket, 'r', encoding='utf-8') as pocket_file:
+                        pocket_content = pocket_file.read()
+                        f_out.write(pocket_content)
             print(f"已生成Boltz YAML文件: {output_path}")
         except Exception as e:
             raise InputGeneratorError(f"写入YAML文件失败: {output_path}, 错误: {str(e)}", error_code=301) from e
