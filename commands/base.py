@@ -157,6 +157,44 @@ class BaseCommand:
                 ) from e
         return ccd_ligands
 
+    def _parse_ions(self, add_id: bool = True) -> List[Dict[str, Any]]:
+        """
+        解析离子参数。
+
+        Args:
+            add_id (bool): 是否在离子字典中添加 'id' 字段。默认为 True。
+
+        Returns:
+            List[Dict[str, Any]]: 离子信息列表。
+
+        Raises:
+            InputGeneratorError: 当离子格式错误时抛出。
+        """
+        ions: List[Dict[str, Any]] = []
+        if self.args.ion:
+            try:
+                ion_parts = self.args.ion.split(',')
+                for part in ion_parts:
+                    ion_name, count_str = part.strip().split(':')
+                    count = int(count_str.strip())
+                    if count <= 0:
+                        raise ValueError("数量必须是正整数")
+                    
+                    # Protenix 命令使用 'ion'，格式与ligand相同
+                    ion_data: Dict[str, Any] = {
+                        'ion': ion_name,
+                        'count': count
+                    }
+                    if add_id:
+                        ion_data['id'] = ion_name # Boltz 使用这个作为ID
+                    ions.append({'ion': ion_data})
+            except ValueError as e:
+                raise InputGeneratorError(
+                    f"离子参数格式错误或数量无效，请使用'离子CCD名称:个数'格式且数量为正整数: {str(e)}",
+                    error_code=204
+                ) from e
+        return ions
+
     def _get_first_sequence_stem(self) -> str:
         """
         从第一个提供的序列文件路径中提取文件名（不带扩展名）作为基础名称。
