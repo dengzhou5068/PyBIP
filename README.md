@@ -74,6 +74,7 @@
 *   `--dna "PATH:COUNT[,PATH:COUNT]..."`: DNA FASTA文件路径和数量。格式同上。
 *   `--rna "PATH:COUNT[,PATH:COUNT]..."`: RNA FASTA文件路径和数量。格式同上。
 *   `--ccd "NAME:COUNT[,NAME:COUNT]..."`: CCD配体名称和数量。例如: `"CCD_P4G:1,CCD_6OI:2"`
+*   `--ion "NAME:COUNT[,NAME:COUNT]..."`: 离子名称和数量。例如: `"CCD_NA:1,CCD_CL:2"`
 *   `--csv CSV_FILE_PATH`: **(必需)** 包含化合物ID和SMILES的CSV文件路径。CSV文件必须包含 `id` 和 `smiles` 两列。
 
 ### 1. 生成 Boltz-2 YAML 输入文件
@@ -103,7 +104,7 @@ COMP2,O=C(N)C`)
 ```bash
 python pybip.py boltz \
     --protein "protein.fasta:1" \
-    --ccd "CCD_P4G:1" \
+    --ccd "P4G:1" \
     --csv compounds.csv \
     --output boltz_inputs \
     --pocket pocket.yaml
@@ -122,8 +123,8 @@ sequences:
     sequence: YOUR_PROTEIN_SEQUENCE_HERE
     count: 1
 - ligand:
-    id: CCD_P4G
-    ligand: CCD_P4G
+    id: P4G
+    ligand: P4G
     count: 1
 - ligand:
     id: B
@@ -162,6 +163,7 @@ python pybip.py protenix \
     --protein "protein.fasta:1" \
     --dna "dna.fasta:1" \
     --ccd "CCD_6OI:2" \
+    --ion "CCD_NA:1,CCD_CL:2" \
     --csv compounds.csv \
     --output protenix_data.json
 ```
@@ -192,6 +194,18 @@ python pybip.py protenix \
                 }
             },
             {
+                "ion": {
+                    "ion": "CCD_NA",
+                    "count": 1
+                }
+            },
+            {
+                "ion": {
+                    "ion": "CCD_CL",
+                    "count": 2
+                }
+            },
+            {
                 "ligand": {
                     "ligand": "CCCC",
                     "count": 1
@@ -217,6 +231,18 @@ python pybip.py protenix \
             {
                 "ligand": {
                     "ligand": "CCD_6OI",
+                    "count": 2
+                }
+            },
+            {
+                "ion": {
+                    "ion": "CCD_NA",
+                    "count": 1
+                }
+            },
+            {
+                "ion": {
+                    "ion": "CCD_CL",
                     "count": 2
                 }
             },
@@ -339,23 +365,3 @@ pybip/
 
 *   邮箱: dengzho5068@foxmail.com
 *   项目地址: https://gitee.com/coding_playground/pybip
-
-## 版本历史
-
-*   **0.3.0** (2026-01-15):
-    *   添加了Seedfold JSON生成支持
-    *   更新了命令参数，统一使用--output指定输出目录
-    *   增强了代码模块化结构
-    *   更新了项目文档
-
-*   **0.2.0** (2025-11-26):
-    *   重构了代码结构，增强了模块化和可维护性
-    *   完善了文档
-    *   修复了一些bug
-
-*   **0.1.0** (2025-10-16):
-    *   初始版本
-    *   支持Boltz-2 YAML生成
-    *   支持Protenix JSON生成
-    *   支持多类型序列和CCD配体
-    *   支持化合物数据集成
