@@ -34,6 +34,10 @@ class ProtenixCommand(BaseCommand):
             help='CCD配体，格式为"配体CCD名称:个数,配体CCD名称:个数" (e.g., "CCD_P4G:1,CCD_6OI:2")'
         )
         parser.add_argument(
+            '--ion',
+            help='离子，格式为"离子CCD名称:个数,离子CCD名称:个数" (e.g., "CCD_NA:1,CCD_CL:2")'
+        )
+        parser.add_argument(
             '--csv',
             required=True,
             help='包含化合物ID和SMILES的CSV文件（列：id, smiles）'
@@ -53,12 +57,13 @@ class ProtenixCommand(BaseCommand):
         # Protenix 不需要 ID，所以传递 add_id=False
         sequences, _ = self._collect_sequences(add_id=False)
         ccd_ligands = self._parse_ccd_ligands(add_id=False)
+        ions = self._parse_ions(add_id=False)
         compounds = read_compound_csv(self.args.csv)
         
         # Protenix的name字段通常基于蛋白质名称，这里沿用原逻辑
         protein_base_name = self._get_first_sequence_stem()
         
-        entries = self._generate_entries(protein_base_name, sequences, ccd_ligands, compounds)
+        entries = self._generate_entries(protein_base_name, sequences, ccd_ligands, ions, compounds)
         self._write_json_output(entries)
         
         # 生成随机种子文件
@@ -68,7 +73,7 @@ class ProtenixCommand(BaseCommand):
         print(f"Protenix输入文件生成完成: {self.args.output}")
 
     def _generate_entries(self, protein_base_name: str, sequences: List[Dict[str, Any]],
-                         ccd_ligands: List[Dict[str, Any]], compounds: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+                         ccd_ligands: List[Dict[str, Any]], ions: List[Dict[str, Any]], compounds: List[Dict[str, str]]) -> List[Dict[str, Any]]:
         """
         生成所有Protenix条目。
 
@@ -76,6 +81,7 @@ class ProtenixCommand(BaseCommand):
             protein_base_name (str): 蛋白质文件的基础名称，用于构建条目名称。
             sequences (List[Dict[str, Any]]): 序列信息列表。
             ccd_ligands (List[Dict[str, Any]]): CCD配体信息列表。
+            ions (List[Dict[str, Any]]): 离子信息列表。
             compounds (List[Dict[str, str]]): 化合物信息列表。
 
         Returns:
@@ -85,6 +91,7 @@ class ProtenixCommand(BaseCommand):
         for compound in compounds:
             entry_sequences = sequences.copy()
             entry_sequences.extend(ccd_ligands)
+            entry_sequences.extend(ions)
             
             # 化合物配体，Protenix使用'ligand'而不是'smiles'
             entry_sequences.append({
