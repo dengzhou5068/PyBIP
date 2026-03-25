@@ -6,25 +6,25 @@
 
 ## 功能特性
 
-*   **多类型序列支持**: 从FASTA文件读取蛋白质、DNA、RNA序列，并支持指定每个序列的复制数量。
-*   **CCD配体支持**: 支持通过命令行指定CCD配体及其数量。
-*   **化合物数据集成**: 从CSV文件中读取化合物ID和SMILES，并将其整合到生成的输入文件中。
-*   **Boltz-2 YAML生成**:
-    *   为每种序列和CCD配体生成带有唯一ID的条目。
-    *   为CSV中的每个化合物生成一个独立的YAML文件，化合物在YAML中固定ID为`B`。
-*   **Protenix JSON生成**:
-    *   为每种序列和CCD配体生成条目，**不包含ID字段**。
-    *   将CSV中的每个化合物作为一个独立条目整合到一个JSON文件中，化合物不包含ID字段。
-    *   在输出JSON文件同目录下生成一个随机种子文件 `seed.txt`。
-*   **Seedfold JSON生成**:
-    *   为每种序列和CCD配体生成条目，**不包含ID字段**。
-    *   为CSV中的每个化合物生成一个独立的JSON文件。
-    *   文件命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
-*   **统一错误处理**: 使用自定义异常 `InputGeneratorError` 和错误码，提供清晰的错误信息。
-*   **详细日志**: 提供生成过程中的信息、警告和错误日志。
-*   **PEP8兼容**: 代码风格符合Python PEP8规范。
-*   **类型注解**: 广泛使用类型注解，增强代码可读性和可维护性。
-*   **单元测试**: 包含完整的单元测试，确保代码质量和功能正确性。
+- **多类型序列支持**: 从FASTA文件读取蛋白质、DNA、RNA序列，并支持指定每个序列的复制数量。
+- **CCD配体支持**: 支持通过命令行指定CCD配体及其数量。
+- **化合物数据集成**: 从CSV文件中读取化合物ID和SMILES，并将其整合到生成的输入文件中。
+- **Boltz-2 YAML生成**:
+  - 为每种序列和CCD配体生成带有唯一ID的条目。
+  - 为CSV中的每个化合物生成一个独立的YAML文件，化合物在YAML中固定ID为`B`。
+- **Protenix JSON生成**:
+  - 为每种序列和CCD配体生成条目，**不包含ID字段**。
+  - 将CSV中的每个化合物作为一个独立条目整合到一个JSON文件中，化合物不包含ID字段。
+  - 在输出JSON文件同目录下生成一个随机种子文件 `seed.txt`。
+- **Seedfold JSON生成**:
+  - 为每种序列和CCD配体生成条目，**不包含ID字段**。
+  - 为CSV中的每个化合物生成一个独立的JSON文件。
+  - 文件命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
+- **统一错误处理**: 使用自定义异常 `InputGeneratorError` 和错误码，提供清晰的错误信息。
+- **详细日志**: 提供生成过程中的信息、警告和错误日志。
+- **PEP8兼容**: 代码风格符合Python PEP8规范。
+- **类型注解**: 广泛使用类型注解，增强代码可读性和可维护性。
+- **单元测试**: 包含完整的单元测试，确保代码质量和功能正确性。
 
 ## 版本
 
@@ -34,33 +34,30 @@
 
 ### 1. 从源代码安装
 
-1.  **克隆仓库**: 
-    ```bash
-    git clone https://gitee.com/coding_playground/pybip.git
-    cd pybip
-    ```
-
-2.  **安装依赖**: 
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-3.  **安装包**: 
-    ```bash
-    pip install -e .
-    ```
+1. **克隆仓库**:
+   ```bash
+   git clone https://gitee.com/coding_playground/pybip.git
+   cd pybip
+   ```
+2. **安装依赖**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **安装包**:
+   ```bash
+   pip install -e .
+   ```
 
 ### 2. 直接使用脚本
 
 如果您不想安装包，也可以直接使用 `pybip.py` 脚本：
 
-1.  **下载脚本**: 
-    将 `pybip.py` 文件下载到您的本地目录。
-
-2.  **安装依赖**: 
-    ```bash
-    pip install pyyaml
-    ```
+1. **下载脚本**:
+   将 `pybip.py` 文件下载到您的本地目录。
+2. **安装依赖**:
+   ```bash
+   pip install pyyaml
+   ```
 
 ## 使用方法
 
@@ -70,12 +67,12 @@
 
 以下参数可用于 `boltz`、`protenix` 和 `seedfold` 子命令，用于指定输入数据：
 
-*   `--protein "PATH:COUNT[,PATH:COUNT]..."`: 蛋白质FASTA文件路径和数量。例如: `"protein1.fasta:1,protein2.fasta:2"`
-*   `--dna "PATH:COUNT[,PATH:COUNT]..."`: DNA FASTA文件路径和数量。格式同上。
-*   `--rna "PATH:COUNT[,PATH:COUNT]..."`: RNA FASTA文件路径和数量。格式同上。
-*   `--ccd "NAME:COUNT[,NAME:COUNT]..."`: CCD配体名称和数量。例如: `"CCD_P4G:1,CCD_6OI:2"`
-*   `--ion "NAME:COUNT[,NAME:COUNT]..."`: 离子名称和数量。例如: `"CCD_NA:1,CCD_CL:2"`
-*   `--csv CSV_FILE_PATH`: **(必需)** 包含化合物ID和SMILES的CSV文件路径。CSV文件必须包含 `id` 和 `smiles` 两列。
+- `--protein "PATH:COUNT[,PATH:COUNT]..."`: 蛋白质FASTA文件路径和数量。例如: `"protein1.fasta:1,protein2.fasta:2"`
+- `--dna "PATH:COUNT[,PATH:COUNT]..."`: DNA FASTA文件路径和数量。格式同上。
+- `--rna "PATH:COUNT[,PATH:COUNT]..."`: RNA FASTA文件路径和数量。格式同上。
+- `--ccd "NAME:COUNT[,NAME:COUNT]..."`: CCD配体名称和数量。例如: `"CCD_P4G:1,CCD_6OI:2"`
+- `--ion "NAME:COUNT[,NAME:COUNT]..."`: 离子名称和数量。例如: `"CCD_NA:1,CCD_CL:2"`
+- `--csv CSV_FILE_PATH`: **(必需)** 包含化合物ID和SMILES的CSV文件路径。CSV文件必须包含 `id` 和 `smiles` 两列。
 
 ### 1. 生成 Boltz-2 YAML 输入文件
 
@@ -83,23 +80,27 @@
 
 **特定参数**:
 
-*   `--output DIR_PATH`: YAML文件的输出目录（默认: `.` 当前目录）。
-*   `--pocket FILE_PATH`: 口袋约束YAML文件路径，其内容将被直接添加到生成的YAML文件末尾。
+- `--output DIR_PATH`: YAML文件的输出目录（默认: `.` 当前目录）。
+- `--pocket FILE_PATH`: 口袋约束YAML文件路径，其内容将被直接添加到生成的YAML文件末尾。
+- `--affinity true|false`: 是否在输出YAML中包含亲和力计算部分（默认: `true`）。
 
 **输出文件结构**:
 
-*   每个化合物会生成一个独立的YAML文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].yaml`。
-*   YAML文件中的序列（蛋白质、DNA、RNA）和CCD配体都会被分配一个唯一的 `id` (如 `P1`, `D2`, `CCD_P4G`)。
-*   从CSV读取的化合物在YAML中将固定使用 `id: B`。
+- 每个化合物会生成一个独立的YAML文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].yaml`。
+- YAML文件中的序列（蛋白质、DNA、RNA）和CCD配体都会被分配一个唯一的 `id` (如 `P1`, `D2`, `CCD_P4G`)。
+- 从CSV读取的化合物在YAML中将固定使用 `id: B`。
+- 当 `--affinity` 为 `true` (默认) 时，YAML文件会包含 `properties` 部分，用于指定亲和力计算的binder。
+- 当 `--affinity` 为 `false` 时，YAML文件不会包含 `properties` 部分。
 
 **示例**:
 
 假设您有以下文件：
-*   `protein.fasta` (包含一个蛋白质序列)
-*   `compounds.csv` (内容如下: `id,smiles
-COMP1,CCCC
-COMP2,O=C(N)C`)
-*   `pocket.yaml` (包含口袋约束信息)
+
+- `protein.fasta` (包含一个蛋白质序列)
+- `compounds.csv` (内容如下: `id,smiles
+  COMP1,CCCC
+  COMP2,O=C(N)C`)
+- `pocket.yaml` (包含口袋约束信息)
 
 ```bash
 python pybip.py boltz \
@@ -110,11 +111,25 @@ python pybip.py boltz \
     --pocket pocket.yaml
 ```
 
+**示例 (不包含亲和力计算部分)**:
+
+```bash
+python pybip.py boltz \
+    --protein "protein.fasta:1" \
+    --ccd "P4G:1" \
+    --csv compounds.csv \
+    --output boltz_inputs \
+    --pocket pocket.yaml \
+    --affinity false
+```
+
 这将会在 `boltz_inputs` 目录下生成类似的文件：
-*   `protein_COMP1.yaml`
-*   `protein_COMP2.yaml`
+
+- `protein_COMP1.yaml`
+- `protein_COMP2.yaml`
 
 `protein_COMP1.yaml` 的大致内容:
+
 ```yaml
 version: 1
 sequences:
@@ -147,14 +162,14 @@ constraints:
 
 **特定参数**:
 
-*   `--output FILE_PATH`: 输出JSON文件的名字（默认: `input.json`）。
+- `--output FILE_PATH`: 输出JSON文件的名字（默认: `input.json`）。
 
 **输出文件结构**:
 
-*   所有化合物的条目都会被整合到一个JSON文件中。
-*   JSON文件中的序列（蛋白质、DNA、RNA）和CCD配体 **不会** 包含 `id` 字段。
-*   JSON文件中的化合物也不会包含 `id` 字段，只有 `ligand` 和 `count`。
-*   在输出JSON文件所在的目录下，会生成一个名为 `seed.txt` 的文件，其中包含一个随机生成的整数种子。
+- 所有化合物的条目都会被整合到一个JSON文件中。
+- JSON文件中的序列（蛋白质、DNA、RNA）和CCD配体 **不会** 包含 `id` 字段。
+- JSON文件中的化合物也不会包含 `id` 字段，只有 `ligand` 和 `count`。
+- 在输出JSON文件所在的目录下，会生成一个名为 `seed.txt` 的文件，其中包含一个随机生成的整数种子。
 
 **示例**:
 
@@ -171,6 +186,7 @@ python pybip.py protenix \
 这将在当前目录下生成 `protenix_data.json` 和 `seed.txt`。
 
 `protenix_data.json` 的大致内容:
+
 ```json
 [
     {
@@ -264,17 +280,17 @@ python pybip.py protenix \
 
 **特定参数**:
 
-*   `--output DIR_PATH`: JSON文件的输出目录（默认: `.` 当前目录）。
+- `--output DIR_PATH`: JSON文件的输出目录（默认: `.` 当前目录）。
 
 **输出文件结构**:
 
-*   每个化合物会生成一个独立的JSON文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
-*   JSON文件是一个数组，包含一个完整的任务对象。
-*   任务对象包含 `job_name`、`model` 和 `entities` 字段。
-*   `job_name` 格式为 `[第一个序列文件基础名]_[化合物ID]`。
-*   `model` 默认值为 `SeedFold-Linear_v1.0.0`。
-*   `entities` 数组中的每个实体包含 `entity`、`copies` 和 `sequence` 字段。
-*   实体类型包括：`Protein`、`DNA`、`RNA`、`Ligand/Ion-CCD` 和 `Ligand-Smiles`。
+- 每个化合物会生成一个独立的JSON文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
+- JSON文件是一个数组，包含一个完整的任务对象。
+- 任务对象包含 `job_name`、`model` 和 `entities` 字段。
+- `job_name` 格式为 `[第一个序列文件基础名]_[化合物ID]`。
+- `model` 默认值为 `SeedFold-Linear_v1.0.0`。
+- `entities` 数组中的每个实体包含 `entity`、`copies` 和 `sequence` 字段。
+- 实体类型包括：`Protein`、`DNA`、`RNA`、`Ligand/Ion-CCD` 和 `Ligand-Smiles`。
 
 **示例**:
 
@@ -289,10 +305,12 @@ python pybip.py seedfold \
 ```
 
 这将会在 `seedfold_inputs` 目录下生成类似的文件：
-*   `protein_COMP1.json`
-*   `protein_COMP2.json`
+
+- `protein_COMP1.json`
+- `protein_COMP2.json`
 
 `protein_COMP1.json` 的大致内容:
+
 ```json
 [
     {
@@ -363,5 +381,6 @@ pybip/
 
 如有问题或建议，请通过以下方式联系我们：
 
-*   邮箱: dengzho5068@foxmail.com
-*   项目地址: https://gitee.com/coding_playground/pybip
+- 邮箱: <dengzho5068@foxmail.com>
+- 项目地址: <https://gitee.com/coding_playground/pybip>
+
