@@ -46,6 +46,12 @@ class BoltzCommand(BaseCommand):
             '--pocket',
             help='口袋约束YAML文件路径，其内容将被直接添加到生成的YAML文件末尾'
         )
+        parser.add_argument(
+            '--affinity',
+            type=lambda x: str(x).lower() == 'true',
+            default=True,
+            help='是否在输出YAML中包含亲和力计算部分（默认：true）'
+        )
 
     def run(self) -> None:
         """
@@ -94,15 +100,18 @@ class BoltzCommand(BaseCommand):
 
         yaml_data = {
             'version': 1,
-            'sequences': all_entities,
-            'properties': [
+            'sequences': all_entities
+        }
+        
+        # 根据 --affinity 选项决定是否添加亲和力计算部分
+        if self.args.affinity:
+            yaml_data['properties'] = [
                 {
                     'affinity': {
                         'binder': 'B'
                     }
                 }
             ]
-        }
 
         output_filename = f"{base_name}_{compound['id']}.yaml"
         output_path = output_dir / output_filename
