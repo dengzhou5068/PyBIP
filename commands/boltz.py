@@ -4,18 +4,17 @@ from pathlib import Path
 from typing import Dict, List, Any
 from commands.base import BaseCommand
 from utils.csv_reader import read_compound_csv
-from utils.seed import generate_random_seed
 from exceptions import InputGeneratorError
 
 
-class ProtenixCommand(BaseCommand):
+class SeedfoldCommand(BaseCommand):
     """
-    生成Protenix JSON输入文件的命令。
+    生成Seedfold JSON输入文件的命令。
     """
     @staticmethod
     def add_arguments(parser: argparse.ArgumentParser) -> None:
         """
-        为Protenix子命令添加特有和通用的命令行参数。
+        为Seedfold子命令添加特有和通用的命令行参数。
         """
         parser.add_argument(
             '--protein',
@@ -34,93 +33,107 @@ class ProtenixCommand(BaseCommand):
             help='CCD配体，格式为"配体CCD名称:个数,配体CCD名称:个数" (e.g., "CCD_P4G:1,CCD_6OI:2")'
         )
         parser.add_argument(
-            '--ion',
-            help='离子，格式为"离子CCD名称:个数,离子CCD名称:个数" (e.g., "CCD_NA:1,CCD_CL:2")'
-        )
-        parser.add_argument(
             '--csv',
             required=True,
             help='包含化合物ID和SMILES的CSV文件（列：id, smiles）'
         )
         parser.add_argument(
             '--output',
-            default='input.json',
-            help='输出JSON文件名字 (默认: input.json)'
+            default='.',
+            help='JSON文件的输出目录（默认：当前目录）'
         )
 
     def run(self) -> None:
         """
-        执行Protenix文件生成逻辑。
+        执行Seedfold文件生成逻辑。
         """
-        print("开始处理Protenix输入文件生成...")
+        print("开始处理Seedfold输入文件生成...")
         
-        # Protenix 不需要 ID，所以传递 add_id=False
+        # 收集所有序列和配体信息
         sequences, _ = self._collect_sequences(add_id=False)
         ccd_ligands = self._parse_ccd_ligands(add_id=False)
-        ions = self._parse_ions(add_id=False)
         compounds = read_compound_csv(self.args.csv)
-        
         base_name = self._get_all_sequence_stems()
         
-        entries = self._generate_entries(base_name, sequences, ccd_ligands, ions, compounds)
-        self._write_json_output(entries)
-        
-        # 生成随机种子文件
-        seed_path = Path(self.args.output).parent / 'seed.txt'
-        generate_random_seed(str(seed_path))
+        output_dir = Path(self.args.output)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        print(f"输出目录: {output_dir.absolute()}")
 
-        print(f"Protenix输入文件生成完成: {self.args.output}")
+        for compound in compounds:
+            self._generate_json(base_name, sequences, ccd_ligands, compound, output_dir)
 
-    def _generate_entries(self, base_name: str, sequences: List[Dict[str, Any]],
-                         ccd_ligands: List[Dict[str, Any]], ions: List[Dict[str, Any]], compounds: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+        print(f"Seedfold输入文件生成完成，共处理{len(compounds)}个化合物。")
+
+    def _generate_json(self, base_name: str, sequences: List[Dict[str, Any]],
+                      ccd_ligands: List[Dict[str, Any]], compound: Dict[str, str], output_dir: Path) -> None:
         """
-        生成所有Protenix条目。
+        生成单个Seedfold JSON文件。
 
         Args:
-            base_name (str): 所有序列文件基础名用下划线连接的字符串，用于构建条目名称。
+            base_name (str): 输出文件名的基础前缀（来自第一个序列文件）。
             sequences (List[Dict[str, Any]]): 序列信息列表。
             ccd_ligands (List[Dict[str, Any]]): CCD配体信息列表。
-            ions (List[Dict[str, Any]]): 离子信息列表。
-            compounds (List[Dict[str, str]]): 化合物信息列表。
-
-        Returns:
-            List[Dict[str, Any]]: 包含所有Protenix条目的列表。
+            compound (Dict[str, str]): 当前化合物的ID和SMILES。
+            output_dir (Path): 输出目录路径。
         """
-        entries: List[Dict[str, Any]] = []
-        for compound in compounds:
-            entry_sequences = sequences.copy()
-            entry_sequences.extend(ccd_ligands)
-            entry_sequences.extend(ions)
-            
-            # 化合物配体，Protenix使用'ligand'而不是'smiles'
-            entry_sequences.append({
-                'ligand': {
-                    'ligand': compound['smiles'],
-                    'count': 1
-                }
+        # 生成Seedfold格式的实体列表
+        seedfold_entities = []
+        
+        # 处理蛋白质、DNA、RNA序列
+        for seq_item in sequences:
+            if 'protein' in seq_item or 'proteinChain' in seq_item:
+                seq_data = seq_item.get('protein') or seq_item.get('proteinChain')
+                seedfold_entities.append({
+                    'entity': 'Protein',
+                    'copies': seq_data['count'],
+                    'sequence': seq_data['sequence']
+                })
+            elif 'dna' in seq_item:
+                seq_data = seq_item['dna']
+                seedfold_entities.append({
+                    'entity': 'DNA',
+                    'copies': seq_data['count'],
+                    'sequence': seq_data['sequence']
+                })
+            elif 'rna' in seq_item:
+                seq_data = seq_item['rna']
+                seedfold_entities.append({
+                    'entity': 'RNA',
+                    'copies': seq_data['count'],
+                    'sequence': seq_data['sequence']
+                })
+        
+        # 处理CCD配体
+        for ligand_item in ccd_ligands:
+            ligand_data = ligand_item['ligand']
+            seedfold_entities.append({
+                'entity': 'Ligand/Ion-CCD',
+                'copies': ligand_data['count'],
+                'sequence': ligand_data.get('ccd') or ligand_data.get('ligand')
             })
-
-            entries.append({
-                'sequences': entry_sequences,
-                'name': f"{base_name}_{compound['id']}"
-            })
-        return entries
-
-    def _write_json_output(self, entries: List[Dict[str, Any]]) -> None:
-        """
-        写入JSON输出文件。
-
-        Args:
-            entries (List[Dict[str, Any]]): 要写入JSON文件的条目列表。
-
-        Raises:
-            InputGeneratorError: 当写入JSON文件失败时抛出。
-        """
-        output_path = Path(self.args.output)
+        
+        # 处理当前化合物配体
+        seedfold_entities.append({
+            'entity': 'Ligand-Smiles',
+            'copies': 1,
+            'sequence': compound['smiles']
+        })
+        
+        # 构建符合模板格式的完整任务对象
+        seedfold_job = {
+            'job_name': f"{base_name}_{compound['id']}",
+            'model': 'SeedFold-Linear_v1.0.0',
+            'entities': seedfold_entities
+        }
+        
+        # 生成输出文件名
+        output_filename = f"{base_name}_{compound['id']}.json"
+        output_path = output_dir / output_filename
+        
+        # 写入JSON文件
         try:
-            output_path.parent.mkdir(parents=True, exist_ok=True)
             with open(output_path, 'w', encoding='utf-8') as f_out:
-                json.dump(entries, f_out, indent=4, ensure_ascii=False)
-            print(f"已生成Protenix JSON文件: {output_path}")
+                json.dump([seedfold_job], f_out, indent=4, ensure_ascii=False)
+            print(f"已生成Seedfold JSON文件: {output_path}")
         except Exception as e:
-            raise InputGeneratorError(f"写入JSON文件失败: {output_path}, 错误: {str(e)}", error_code=302) from e
+            raise InputGeneratorError(f"写入JSON文件失败: {output_path}, 错误: {str(e)}", error_code=303) from e
