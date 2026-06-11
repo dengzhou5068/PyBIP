@@ -213,3 +213,25 @@ class BaseCommand:
                 path = first_item.split(':')[0].strip()
                 return Path(path).stem
         raise InputGeneratorError("未提供任何序列文件，无法确定基础名称。", error_code=204)
+
+    def _get_all_sequence_stems(self) -> str:
+        """
+        从所有提供的序列文件路径中提取文件名（不带扩展名），用下划线连接作为基础名称。
+
+        Returns:
+            str: 所有序列文件基础名用下划线连接的字符串。
+
+        Raises:
+            InputGeneratorError: 当未提供任何序列文件时抛出。
+        """
+        stems: List[str] = []
+        sequence_args = [self.args.protein, self.args.dna, self.args.rna]
+        for arg in sequence_args:
+            if arg:
+                # 处理逗号分隔的多个文件路径
+                for item in arg.split(','):
+                    path = item.strip().split(':')[0].strip()
+                    stems.append(Path(path).stem)
+        if not stems:
+            raise InputGeneratorError("未提供任何序列文件，无法确定基础名称。", error_code=204)
+        return '_'.join(stems)
