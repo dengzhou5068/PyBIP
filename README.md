@@ -19,7 +19,7 @@
 - **Seedfold JSON生成**:
   - 为每种序列和CCD配体生成条目，**不包含ID字段**。
   - 为CSV中的每个化合物生成一个独立的JSON文件。
-  - 文件命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
+  - 文件命名格式为 `[所有序列文件基础名用下划线连接]_[化合物ID].json`。
 - **统一错误处理**: 使用自定义异常 `InputGeneratorError` 和错误码，提供清晰的错误信息。
 - **详细日志**: 提供生成过程中的信息、警告和错误日志。
 - **PEP8兼容**: 代码风格符合Python PEP8规范。
@@ -86,7 +86,7 @@
 
 **输出文件结构**:
 
-- 每个化合物会生成一个独立的YAML文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].yaml`。
+- 每个化合物会生成一个独立的YAML文件，命名格式为 `[所有序列文件基础名用下划线连接]_[化合物ID].yaml`。
 - YAML文件中的序列（蛋白质、DNA、RNA）和CCD配体都会被分配一个唯一的 `id` (如 `P1`, `D2`, `CCD_P4G`)。
 - 从CSV读取的化合物在YAML中将固定使用 `id: B`。
 - 当 `--affinity` 为 `true` (默认) 时，YAML文件会包含 `properties` 部分，用于指定亲和力计算的binder。
@@ -269,7 +269,7 @@ python pybip.py protenix \
                 }
             }
         ],
-        "name": "protein_COMP2"
+        "name": "protein_dna_COMP2"
     }
 ]
 ```
@@ -284,10 +284,10 @@ python pybip.py protenix \
 
 **输出文件结构**:
 
-- 每个化合物会生成一个独立的JSON文件，命名格式为 `[第一个序列文件基础名]_[化合物ID].json`。
+- 每个化合物会生成一个独立的JSON文件，命名格式为 `[所有序列文件基础名用下划线连接]_[化合物ID].json`。
 - JSON文件是一个数组，包含一个完整的任务对象。
 - 任务对象包含 `job_name`、`model` 和 `entities` 字段。
-- `job_name` 格式为 `[第一个序列文件基础名]_[化合物ID]`。
+- `job_name` 格式为 `[所有序列文件基础名用下划线连接]_[化合物ID]`。
 - `model` 默认值为 `SeedFold-Linear_v1.0.0`。
 - `entities` 数组中的每个实体包含 `entity`、`copies` 和 `sequence` 字段。
 - 实体类型包括：`Protein`、`DNA`、`RNA`、`Ligand/Ion-CCD` 和 `Ligand-Smiles`。
@@ -383,4 +383,3 @@ pybip/
 
 - 邮箱: <dengzho5068@foxmail.com>
 - 项目地址: <https://gitee.com/coding_playground/pybip>
-
