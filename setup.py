@@ -13,7 +13,7 @@ setup(
     description='A tool for generating input files for Boltz-2 and Protenix, Seedfold simulations',
     long_description=long_description,
     long_description_content_type='text/markdown',
-    url='https://gitee.com/coding_playground/pybip',
+    url='https://github.com/dengzhou5068/PyBIP',   
     packages=find_packages(),
     classifiers=[
         'Programming Language :: Python :: 3',
